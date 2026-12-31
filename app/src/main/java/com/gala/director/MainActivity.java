@@ -3,6 +3,8 @@ package com.gala.director;
 import android.annotation.SuppressLint;
 import android.app.AlertDialog;
 import android.content.Intent;
+import android.content.pm.ActivityInfo;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
@@ -24,6 +26,7 @@ import android.webkit.WebViewClient;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -39,6 +42,7 @@ public class MainActivity extends AppCompatActivity {
     private WebView webView;
     private FrameLayout webContainer;
     private FrameLayout fullscreenContainer;
+    private LinearLayout topBar;
     private TextView tvStatus;
     private View customView;
     private WebChromeClient.CustomViewCallback customViewCallback;
@@ -49,6 +53,7 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
+        topBar = findViewById(R.id.top_bar);
         webContainer = findViewById(R.id.web_container);
         fullscreenContainer = findViewById(R.id.fullscreen_container);
         tvStatus = findViewById(R.id.tv_status);
@@ -77,7 +82,6 @@ public class MainActivity extends AppCompatActivity {
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
 
-        // 标准 Chrome Mobile UA，降低 Google 在 WebView 内拒绝登录/验证的概率
         settings.setUserAgentString(
                 "Mozilla/5.0 (Linux; Android 13; Pixel 7 Build/TQ3A.230805.001) " +
                 "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36"
@@ -211,12 +215,11 @@ public class MainActivity extends AppCompatActivity {
                 ));
                 fullscreenContainer.setVisibility(View.VISIBLE);
                 webContainer.setVisibility(View.GONE);
-                getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
-                getWindow().getDecorView().setSystemUiVisibility(
-                        View.SYSTEM_UI_FLAG_FULLSCREEN
-                                | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                                | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
-                );
+                if (topBar != null) topBar.setVisibility(View.GONE);
+
+                // 全屏播放时强制横屏
+                setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
+                enterImmersiveFullscreen();
             }
 
             @Override
@@ -225,7 +228,6 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        // 暴露给网页内按钮调用
         webView.addJavascriptInterface(new AndroidBridge(), "AndroidBridge");
 
         btnLogin.setOnClickListener(v -> startYouTubeLogin());
@@ -239,6 +241,23 @@ public class MainActivity extends AppCompatActivity {
         });
 
         webView.loadUrl(START_URL);
+    }
+
+    private void enterImmersiveFullscreen() {
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+        getWindow().getDecorView().setSystemUiVisibility(
+                View.SYSTEM_UI_FLAG_FULLSCREEN
+                        | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                        | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                        | View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                        | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                        | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+        );
+    }
+
+    private void exitImmersiveFullscreen() {
+        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
     }
 
     private void startYouTubeLogin() {
@@ -286,8 +305,12 @@ public class MainActivity extends AppCompatActivity {
         customView = null;
         fullscreenContainer.setVisibility(View.GONE);
         webContainer.setVisibility(View.VISIBLE);
-        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
-        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
+        if (topBar != null) topBar.setVisibility(View.VISIBLE);
+
+        // 退出全屏恢复自动方向
+        setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED);
+        exitImmersiveFullscreen();
+
         if (customViewCallback != null) {
             customViewCallback.onCustomViewHidden();
             customViewCallback = null;
@@ -324,6 +347,15 @@ public class MainActivity extends AppCompatActivity {
     }
 
     @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        if (customView != null) {
+            // 横屏切换完成后重新应用沉浸式全屏
+            webView.postDelayed(this::enterImmersiveFullscreen, 200);
+        }
+    }
+
+    @Override
     public void onBackPressed() {
         if (customView != null) {
             hideCustomViewInternal();
@@ -340,6 +372,7 @@ public class MainActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         if (webView != null) webView.onResume();
+        if (customView != null) enterImmersiveFullscreen();
     }
 
     @Override
