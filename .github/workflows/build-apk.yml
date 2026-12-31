@@ -35,7 +35,7 @@ jobs:
         run: find . -maxdepth 6 -not -path './.git/*' | sort
 
       - name: Build Debug APK
-        run: gradle assembleDebug --no-daemon --console=plain
+        run: gradle assembleDebug --no-daemon --refresh-dependencies --console=plain
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
