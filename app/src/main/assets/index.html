@@ -1,1 +1,953 @@
-app/src/main/assets/index.html
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>春晚双平台导播台</title>
+<style>
+:root{--bg:#090d18;--panel:#121a2b;--panel2:#182238;--line:#293750;--text:#eef3ff;--muted:#94a4c1;--red:#ff4d62;--blue:#48a9ff;--green:#36d399}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#17213a 0,#090d18 58%);color:var(--text);font:14px/1.5 Inter,"Microsoft YaHei",sans-serif;min-height:100vh}
+header{height:70px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:#0b1120dd;position:sticky;top:0;z-index:20;backdrop-filter:blur(12px)}
+.brand{display:flex;gap:12px;align-items:center;font-weight:800;font-size:18px}.logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#e33b50,#ff9b45);display:grid;place-items:center;font-size:18px}
+.status{color:var(--muted);font-size:12px}.live{color:#ff7181;font-weight:800;letter-spacing:1px}.live:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--red);margin-right:7px;box-shadow:0 0 10px var(--red)}
+main{max-width:1500px;margin:auto;padding:22px}.topline{display:flex;align-items:end;justify-content:space-between;margin-bottom:18px}.eyebrow{color:#f2a0a9;font-size:11px;letter-spacing:2px;font-weight:800}.topline h1{margin:4px 0 0;font-size:25px}.clock{font-variant-numeric:tabular-nums;color:#c6d4ed;font-size:18px}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:16px;align-items:start}
+.grid.single{grid-template-columns:1fr}
+.feed{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0}
+.feed-head{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;background:var(--panel2);border-bottom:1px solid var(--line)}
+.platform{display:flex;align-items:center;gap:10px;font-weight:800;font-size:15px}
+.platform i{font-style:normal;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-size:12px}
+.yt i{background:#ff0033}.bi i{background:#00a1d6}.cu i{background:#6b4dff}
+.tag{font-size:10px;color:var(--muted);border:1px solid var(--line);border-radius:20px;padding:3px 8px}
+.screen{aspect-ratio:16/9;background:#05070c;position:relative;display:grid;place-items:center;overflow:hidden}
+.screen iframe,.screen video{width:100%;height:100%;border:0;object-fit:contain;background:#05070c}
+.empty{text-align:center;color:var(--muted);padding:20px}.empty strong{display:block;color:#dce7fb;font-size:15px;margin-bottom:7px}.empty span{font-size:12px}
+.feed-controls{padding:12px 14px;display:flex;gap:8px;align-items:center}.feed-controls input{flex:1;min-width:0}
+.input{background:#0b1221;border:1px solid #34445f;color:var(--text);border-radius:8px;padding:10px 11px;outline:none;width:100%}
+.input:focus{border-color:var(--blue)}
+button{border:0;border-radius:8px;padding:10px 13px;background:#263650;color:white;font-weight:700;cursor:pointer}
+button:hover{filter:brightness(1.15)}button.primary{background:var(--red)}button.blue{background:#087db1}button.ghost{background:transparent;border:1px solid var(--line);color:#c8d5eb}
+button.green{background:#17694f}button.danger{background:#8f2638}
+
+.switcher{margin-top:16px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.section-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px;gap:10px;flex-wrap:wrap}.section-head h2{font-size:15px;margin:0}.muted{color:var(--muted);font-size:12px}
+.programs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.program{background:#0d1525;border:1px solid var(--line);border-radius:11px;padding:12px;text-align:left;color:var(--text)}
+.program strong{display:block;margin-bottom:3px}.program small{color:var(--muted)}.program.active{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.lower{display:grid;grid-template-columns:1.2fr .8fr;gap:16px;margin-top:16px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}.box h2{font-size:15px;margin:0 0 12px}
+.cue{display:grid;grid-template-columns:70px 1fr auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #202c40}.cue:last-child{border:0}.time{color:#f0a4ad;font-variant-numeric:tabular-nums}.cue button{padding:6px 9px;font-size:11px}
+.notes{width:100%;min-height:108px;resize:vertical;background:#0b1221;border:1px solid var(--line);border-radius:9px;color:var(--text);padding:10px;font:inherit}
+
+.chan-card{cursor:pointer;transition:border-color .15s ease,transform .12s ease,background .15s ease;outline:none;position:relative}
+.chan-card:hover{border-color:#3f5982;background:#101a2c}
+.chan-card:focus-visible{border-color:var(--blue);box-shadow:0 0 0 2px #48a9ff55}
+.chan-card:active{transform:translateY(1px)}
+.chan-card.active{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red);background:#151021}
+.chan-state{display:block;margin-top:8px;font-size:11px;color:#7f8fa9;letter-spacing:.2px}
+.chan-state.saved{color:var(--green)}
+.badge{display:inline-block;font-size:10px;padding:2px 7px;border-radius:999px;margin-left:6px;vertical-align:middle;font-weight:700}
+.badge.yt{background:#3b0d15;color:#ff8c9b}
+.badge.bi{background:#07364a;color:#6cd4ff}
+.badge.cu{background:#241a4d;color:#b7a6ff}
+.card-actions{display:flex;gap:6px;margin-top:10px;align-items:center;flex-wrap:wrap}
+.mini{background:#1c2a42;border:1px solid var(--line);color:#b9c8e0;font-size:11px;padding:5px 9px;border-radius:7px;font-weight:600}
+.mini:hover{filter:brightness(1.3)}
+.mini.del{background:#3a1620;color:#ff9dad;border-color:#5c2230}
+.mini-link{font-size:11px;color:#65c9f2;text-decoration:none}
+.mini-link:hover{text-decoration:underline}
+
+.add-panel{margin-top:14px;background:#0d1525;border:1px dashed #34445f;border-radius:12px;padding:14px;display:none}
+.add-panel.open{display:block}
+.form-grid{display:grid;grid-template-columns:1.2fr .8fr 1.6fr;gap:10px;align-items:end}
+.field label{display:block;font-size:11px;color:var(--muted);margin-bottom:5px}
+.field input,.field select{width:100%;background:#0b1221;border:1px solid #34445f;color:var(--text);border-radius:8px;padding:10px 11px;outline:none}
+.field select{appearance:auto}
+.form-actions{display:flex;gap:8px;margin-top:12px;align-items:center;flex-wrap:wrap}
+
+.yt-fallback,.cu-fallback{
+  position:absolute;top:8px;right:8px;z-index:3;display:flex;gap:6px;align-items:center;
+  background:#0b1120e0;border:1px solid #2b3b57;border-radius:999px;padding:4px 6px 4px 10px;
+  backdrop-filter:blur(8px);font-size:11px;color:#9fb0c9;
+}
+.yt-fallback a,.cu-fallback a{
+  background:#ff4d62;color:#fff;text-decoration:none;font-weight:700;
+  padding:4px 10px;border-radius:999px;font-size:11px;white-space:nowrap;
+}
+.yt-fallback a:hover,.cu-fallback a:hover{filter:brightness(1.1)}
+.yt-loading,.cu-loading{
+  position:absolute;inset:0;z-index:2;display:grid;place-items:center;
+  background:#05070c;color:#94a4c1;font-size:12px;transition:opacity .25s ease;pointer-events:none;
+}
+.yt-loading.hide,.cu-loading.hide{opacity:0}
+
+.bi-cards{display:flex;gap:8px;flex-wrap:wrap;padding:0 14px 12px}
+.bi-chip{background:#0d1525;border:1px solid var(--line);border-radius:999px;padding:6px 10px;font-size:12px;color:#c6d4ed;cursor:pointer;display:flex;align-items:center;gap:6px}
+.bi-chip:hover{border-color:#3f5982}
+.bi-chip.active{border-color:var(--red);color:#fff}
+.bi-chip .x{color:#ff8c9b;font-weight:800;padding:0 2px}
+
+footer{text-align:center;color:#65758f;font-size:11px;padding:20px}
+@media(max-width:850px){.lower{grid-template-columns:1fr}.topline{align-items:start;gap:10px;flex-direction:column}header{padding:0 14px}main{padding:14px}.form-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo">春</div><div>春晚 · 双平台导播台<div class="status">MULTI-PLATFORM LIVE CONTROL</div></div></div>
+  <div class="live">导播控制台 <span id="clock" class="status"></span></div>
+</header>
+<main>
+<div class="topline"><div><div class="eyebrow">LIVE PRODUCTION DESK / 2026</div><h1>跨平台直播监看与切换</h1></div><div class="clock" id="bigclock">00:00:00</div></div>
+
+<div class="grid" id="feed-grid">
+  <section class="feed" id="feed-yt">
+    <div class="feed-head"><div class="platform yt"><i>▶</i> YouTube 春晚直播</div><span class="tag" id="yt-tag">信号 A · YOUTUBE</span></div>
+    <div class="screen" id="yt-screen"><div class="empty"><strong>YouTube 嵌入播放</strong><span>点击频道卡片，或粘贴直播链接 / 官方嵌入代码</span></div></div>
+    <div class="feed-controls"><input class="input" id="yt-url" value="" placeholder="粘贴 /live/ID、watch?v=ID，或官方嵌入 iframe 代码"><button class="primary" onclick="connect('yt')">接入信号</button></div>
+  </section>
+
+  <section class="feed" id="feed-bi">
+    <div class="feed-head"><div class="platform bi"><i>哔</i> B站春晚直播</div><span class="tag" id="bi-tag">信号 B · BILIBILI</span></div>
+    <div class="screen" id="bi-screen"><div class="empty"><strong>B站信号待接入</strong><span>粘贴直播间链接或房间号，然后点击「接入信号」</span></div></div>
+    <div class="feed-controls"><input class="input" id="bi-url" value="" placeholder="直播间链接或房间号（接入后自动保存）"><button class="blue" onclick="connect('bi')">接入信号</button></div>
+    <div class="bi-cards" id="bi-cards"></div>
+  </section>
+
+  <section class="feed" id="feed-custom" style="display:none">
+    <div class="feed-head"><div class="platform cu"><i>＋</i> 自定义 / 其他信号</div><span class="tag" id="cu-tag">信号 C · CUSTOM</span></div>
+    <div class="screen" id="cu-screen"><div class="empty"><strong>自定义信号</strong><span>添加 iframe 或 HLS(.m3u8) 源后在此播放</span></div></div>
+  </section>
+</div>
+
+<section class="switcher">
+  <div class="section-head">
+    <h2>导播切换台 <span class="muted">PROGRAM OUTPUT</span></h2>
+    <div class="actions" id="layout-actions">
+      <button class="ghost" onclick="setLayout('split')">双画面监看</button>
+      <button class="ghost" id="btn-layout-all" onclick="setLayout('all')" style="display:none">三画面并排</button>
+      <button class="ghost" onclick="setLayout('yt')">主输出 YouTube</button>
+      <button class="ghost" onclick="setLayout('bi')">主输出 B站</button>
+      <button class="ghost" id="btn-layout-custom" onclick="setLayout('custom')" style="display:none">主输出 自定义</button>
+    </div>
+  </div>
+  <div class="programs">
+    <button class="program active" id="p-split" onclick="setLayout('split')"><strong>双平台并排</strong><small>同时监看 YouTube + B站</small></button>
+    <button class="program" id="p-yt" onclick="setLayout('yt')"><strong>YouTube 主画面</strong><small>突出显示 YouTube 信号</small></button>
+    <button class="program" id="p-bi" onclick="setLayout('bi')"><strong>B站主画面</strong><small>突出显示 B站信号</small></button>
+    <button class="program" id="p-custom" onclick="setLayout('custom')" style="display:none"><strong>自定义源主画面</strong><small>突出显示信号 C</small></button>
+  </div>
+  <p class="muted" id="layout-hint">当前为双画面监看布局。此页面用于浏览器内监看与切换，不会把画面推流到第三方平台。</p>
+</section>
+
+<section class="switcher" style="margin-top:16px">
+  <div class="section-head">
+    <h2>直播源库 <span class="muted">YOUTUBE · BILIBILI · IFRAME · HLS</span></h2>
+    <div class="actions">
+      <button class="primary" onclick="toggleAddPanel()">＋ 添加直播源</button>
+      <button class="ghost" onclick="resetDefaults()">恢复默认源</button>
+    </div>
+  </div>
+
+  <div class="add-panel" id="add-panel">
+    <div class="form-grid">
+      <div class="field">
+        <label>源名称</label>
+        <input class="input" id="add-name" placeholder="例如：东方卫视跨年盛典 / 备用线路">
+      </div>
+      <div class="field">
+        <label>类型</label>
+        <select class="input" id="add-type">
+          <option value="youtube">YouTube 直播/视频/嵌入代码</option>
+          <option value="bilibili">B站直播间</option>
+          <option value="iframe">通用网页嵌入 (iframe)</option>
+          <option value="hls">HLS 流 (.m3u8)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label id="add-url-label">直播链接 / 视频ID / 房间号</label>
+        <input class="input" id="add-url" placeholder="粘贴链接、ID 或官方嵌入代码">
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="green" onclick="submitAddSource()">保存并播放</button>
+      <button class="ghost" onclick="toggleAddPanel(false)">取消</button>
+      <span class="muted" id="add-hint">YouTube 可粘贴 /live/ID、watch?v=ID，或直接粘贴官方「嵌入」iframe 代码。</span>
+    </div>
+  </div>
+
+  <div class="programs" id="source-cards" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin-top:14px"></div>
+
+  <p class="muted" style="margin:13px 0 0">
+    说明：所有添加的源都会保存到本机，下次打开自动恢复。YouTube 使用官方标准嵌入；若版权直播在嵌入播放器里受地区限制，请点画面右上角「新窗口打开 ↗」。
+  </p>
+</section>
+
+<div class="lower">
+  <section class="box">
+    <h2>节目单 / 导播提示</h2>
+    <div class="cue"><span class="time">20:00</span><div><strong>开场与主持人亮相</strong><div class="muted">确认两路信号、声音与延迟</div></div><button onclick="markCue(this)">标记完成</button></div>
+    <div class="cue"><span class="time">20:30</span><div><strong>歌舞 / 语言类节目</strong><div class="muted">关注平台延迟，选择稳定信号</div></div><button onclick="markCue(this)">标记完成</button></div>
+    <div class="cue"><span class="time">21:30</span><div><strong>特别环节</strong><div class="muted">按节目单调整主监看画面</div></div><button onclick="markCue(this)">标记完成</button></div>
+    <div class="cue"><span class="time">23:50</span><div><strong>跨年倒计时</strong><div class="muted">优先选择延迟较低且稳定的信号</div></div><button onclick="markCue(this)">标记完成</button></div>
+  </section>
+  <section class="box">
+    <h2>导播备注</h2>
+    <textarea class="notes" id="notes" placeholder="记录节目流程、切换节点、信号异常……"></textarea>
+    <p class="muted">备注自动保存在本机。</p>
+  </section>
+</div>
+</main>
+<footer>春晚双平台导播台 · 仅作个人监看工具 · 直播能否嵌入取决于平台权限、地区及主播设置</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+
+function tick(){
+  const d = new Date();
+  $('bigclock').textContent = d.toLocaleTimeString('zh-CN', {hour12:false});
+  $('clock').textContent = ' · ' + d.toLocaleDateString('zh-CN');
+}
+tick(); setInterval(tick, 1000);
+
+const LSK = 'spring_gala_director_v3';
+let store = {
+  yt: {},
+  ytCustom: [],
+  bi: '',
+  biRooms: [],
+  customSources: [],
+  lastYT: '',
+  lastBI: '',
+  lastCustom: '',
+  notes: ''
+};
+
+const DEFAULT_CHANNELS = {
+  cctv:   { name:'央视春晚 CCTV Gala',  handle:'@CCTVGala', page:'https://www.youtube.com/@CCTVGala/live' },
+  mango:  { name:'湖南卫视 / 芒果TV',   handle:'@MangoTV-Official', page:'https://www.youtube.com/@MangoTV-Official/live' },
+  dragon: { name:'东方卫视 Dragon TV',  handle:'@SMGDragonTV', page:'https://www.youtube.com/channel/UCJ06BguWKS5GJsEue7u79PQ/live' }
+};
+
+function loadStore(){
+  try{
+    const raw = localStorage.getItem(LSK) || localStorage.getItem('spring_gala_director_v2') || localStorage.getItem('spring_gala_director_v1');
+    if(!raw) return;
+    const o = JSON.parse(raw);
+    if(o && typeof o === 'object'){
+      store.yt = (o.yt && typeof o.yt === 'object') ? o.yt : {};
+      store.ytCustom = Array.isArray(o.ytCustom) ? o.ytCustom : [];
+      store.bi = typeof o.bi === 'string' ? o.bi : (typeof o.bili === 'string' ? o.bili : '');
+      store.biRooms = Array.isArray(o.biRooms) ? o.biRooms : [];
+      store.customSources = Array.isArray(o.customSources) ? o.customSources : [];
+      store.lastYT = typeof o.lastYT === 'string' ? o.lastYT : '';
+      store.lastBI = typeof o.lastBI === 'string' ? o.lastBI : store.bi;
+      store.lastCustom = typeof o.lastCustom === 'string' ? o.lastCustom : '';
+      store.notes = typeof o.notes === 'string' ? o.notes : '';
+    }
+  }catch(e){}
+}
+function saveStore(){
+  try{ localStorage.setItem(LSK, JSON.stringify(store)); }catch(e){}
+}
+
+function parseYTVideoId(raw){
+  raw = String(raw || '').trim();
+  if(!raw) return '';
+  const ok = s => /^[A-Za-z0-9_-]{11}$/.test(s);
+  if(ok(raw)) return raw;
+
+  const embedMatch = raw.match(/youtube(?:-nocookie)?\.com\/embed\/([A-Za-z0-9_-]{11})/i);
+  if(embedMatch) return embedMatch[1];
+
+  try{
+    const u = new URL(raw.startsWith('http') ? raw : 'https://' + raw);
+    if(/(^|\.)youtu\.be$/i.test(u.hostname)){
+      const id = u.pathname.split('/').filter(Boolean)[0] || '';
+      return ok(id) ? id : '';
+    }
+    const v = u.searchParams.get('v');
+    if(v && ok(v)) return v;
+    const parts = u.pathname.split('/').filter(Boolean);
+    const i = parts.findIndex(p => ['live','embed','shorts','v'].includes(p));
+    if(i >= 0 && ok(parts[i+1] || '')) return parts[i+1];
+  }catch(e){}
+  return '';
+}
+
+function parseBiliRoomId(raw){
+  raw = String(raw || '').trim();
+  if(!raw) return '';
+  try{
+    const u = new URL(raw.startsWith('http') ? raw : 'https://' + raw);
+    const m = u.pathname.match(/\/(\d+)/);
+    if(m) return m[1];
+  }catch(e){}
+  const m = raw.match(/\d+/);
+  return m ? m[0] : '';
+}
+
+function validHttpUrl(raw){
+  try{
+    const u = new URL(raw);
+    return u.protocol === 'http:' || u.protocol === 'https:';
+  }catch(e){ return false; }
+}
+
+function uid(prefix){
+  return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,7);
+}
+
+let layoutMode = 'split';
+let customActive = false;
+
+function updateLayoutButtons(){
+  const hasCustom = customActive || store.customSources.length > 0;
+  $('btn-layout-custom').style.display = customActive ? 'inline-block' : 'none';
+  $('btn-layout-all').style.display = hasCustom ? 'inline-block' : 'none';
+  $('p-custom').style.display = customActive ? 'block' : 'none';
+}
+
+function setLayout(mode){
+  layoutMode = mode;
+  const grid = $('feed-grid');
+  const feedYT = $('feed-yt');
+  const feedBI = $('feed-bi');
+  const feedCU = $('feed-custom');
+
+  feedYT.style.display = 'none';
+  feedBI.style.display = 'none';
+  feedCU.style.display = 'none';
+  grid.classList.remove('single');
+
+  if(mode === 'yt'){
+    feedYT.style.display = 'block';
+    grid.classList.add('single');
+  }else if(mode === 'bi'){
+    feedBI.style.display = 'block';
+    grid.classList.add('single');
+  }else if(mode === 'custom'){
+    customActive = true;
+    feedCU.style.display = 'block';
+    grid.classList.add('single');
+  }else if(mode === 'all'){
+    customActive = true;
+    feedYT.style.display = 'block';
+    feedBI.style.display = 'block';
+    feedCU.style.display = 'block';
+  }else{
+    feedYT.style.display = 'block';
+    feedBI.style.display = 'block';
+  }
+
+  ['split','yt','bi','custom','all'].forEach(x => {
+    const el = $('p-' + x);
+    if(el) el.classList.toggle('active', x === mode);
+  });
+
+  $('layout-hint').textContent =
+    mode === 'split' ? '当前为双画面监看布局（YouTube + B站）。' :
+    mode === 'all' ? '当前为三画面并排，可同时监看 YouTube、B站与自定义源。' :
+    mode === 'yt' ? '当前突出显示 YouTube 信号。' :
+    mode === 'bi' ? '当前突出显示 B站信号。' :
+    '当前突出显示自定义 / 其他信号。';
+  updateLayoutButtons();
+}
+
+let currentYTKey = '';
+
+function applyYT(key, raw, opts){
+  opts = opts || {};
+  const id = parseYTVideoId(raw);
+  if(!id) return false;
+
+  let name = '自定义 YouTube 源';
+  if(DEFAULT_CHANNELS[key]) name = DEFAULT_CHANNELS[key].name;
+  else if(key.startsWith('ytc_')){
+    const item = store.ytCustom.find(x => x.id === key);
+    name = item ? item.name : '自定义 YouTube 源';
+  }
+
+  const screen = $('yt-screen');
+  screen.innerHTML = '';
+
+  const loading = document.createElement('div');
+  loading.className = 'yt-loading';
+  loading.textContent = '正在载入 YouTube 直播…';
+  screen.appendChild(loading);
+
+  const frame = document.createElement('iframe');
+  frame.src = 'https://www.youtube.com/embed/' + id + '?playsinline=1&rel=0';
+  frame.title = name;
+  frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen';
+  frame.allowFullscreen = true;
+  frame.referrerPolicy = 'strict-origin-when-cross-origin';
+  screen.appendChild(frame);
+
+  const fallback = document.createElement('div');
+  fallback.className = 'yt-fallback';
+  fallback.innerHTML =
+    '<span>打不开/不可看？</span>' +
+    '<a href="https://www.youtube.com/watch?v=' + id + '" target="_blank" rel="noopener">新窗口打开 ↗</a>';
+  screen.appendChild(fallback);
+
+  frame.addEventListener('load', () => setTimeout(() => loading.classList.add('hide'), 350));
+  setTimeout(() => loading.classList.add('hide'), 5000);
+
+  $('yt-tag').textContent = '信号 A · ' + name;
+  $('yt-url').value = raw;
+  currentYTKey = key;
+
+  store.lastYT = key;
+  saveStore();
+  refreshCards();
+
+  if(layoutMode === 'bi' || layoutMode === 'custom') setLayout('split');
+  else if($('feed-yt').style.display === 'none') setLayout('split');
+
+  if(!opts.silent){
+    $('layout-hint').textContent =
+      '正在播放：' + name + '。若嵌入画面显示「此视频不能观看」，通常是版权/地区限制，请点右上角「新窗口打开 ↗」。';
+  }
+  return true;
+}
+
+function playYTByKey(key){
+  if(key === 'custom'){
+    if(store.yt.custom) applyYT('custom', store.yt.custom);
+    else importYTLinkForCustom();
+    return;
+  }
+  if(DEFAULT_CHANNELS[key]){
+    const saved = store.yt[key];
+    if(saved && parseYTVideoId(saved)){ applyYT(key, saved); return; }
+    if(saved) delete store.yt[key];
+    importYTLink(key);
+    return;
+  }
+  const item = store.ytCustom.find(x => x.id === key);
+  if(item) applyYT(key, item.url);
+}
+
+function importYTLink(key){
+  const ch = DEFAULT_CHANNELS[key];
+  const input = prompt(
+    '【' + ch.name + '】\n\n请粘贴当前直播链接或官方「嵌入」iframe 代码：\n· https://www.youtube.com/live/xxxxxxxxxxx\n· https://www.youtube.com/watch?v=xxxxxxxxxxx',
+    store.yt[key] || ''
+  );
+  if(input === null) return;
+  const raw = input.trim();
+  if(!raw){ alert('没有输入链接。'); return; }
+  if(!parseYTVideoId(raw)){
+    alert('无法识别 YouTube 视频 ID。\n请使用 /live/ID、watch?v=ID，或官方嵌入 iframe 代码。');
+    return;
+  }
+  store.yt[key] = raw;
+  saveStore();
+  applyYT(key, raw);
+}
+
+function importYTLinkForCustom(){
+  const input = prompt('请输入自定义 YouTube 链接或官方嵌入 iframe 代码：', '');
+  if(input === null) return;
+  const raw = input.trim();
+  if(!parseYTVideoId(raw)){ alert('无法识别 YouTube 视频 ID'); return; }
+  store.yt.custom = raw;
+  saveStore();
+  applyYT('custom', raw);
+}
+
+function connectYT(){
+  const raw = $('yt-url').value.trim();
+  if(!raw){ alert('请先粘贴 YouTube 直播链接或嵌入代码'); return; }
+  if(!parseYTVideoId(raw)){
+    alert('无法从内容中识别 YouTube 视频 ID。\n支持 /live/ID、watch?v=ID、youtu.be/ID，或官方嵌入 iframe 代码。');
+    return;
+  }
+  store.yt.custom = raw;
+  saveStore();
+  applyYT('custom', raw);
+}
+
+let currentBiRoom = '';
+
+function renderBili(id, opts){
+  opts = opts || {};
+  const screen = $('bi-screen');
+  screen.innerHTML = '';
+
+  const frame = document.createElement('iframe');
+  frame.src = 'https://live.bilibili.com/' + id;
+  frame.title = 'B站直播间 ' + id;
+  frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+  frame.allowFullscreen = true;
+  frame.referrerPolicy = 'strict-origin-when-cross-origin';
+  screen.appendChild(frame);
+
+  $('bi-tag').textContent = '信号 B · 房间 ' + id;
+  $('bi-url').value = id;
+  store.bi = id;
+  store.lastBI = id;
+  currentBiRoom = id;
+  saveStore();
+
+  if(!store.biRooms.some(r => r.roomId === id)){
+    store.biRooms.push({ id: uid('bi'), name: 'B站房间 ' + id, roomId: id });
+    saveStore();
+  }
+  renderBiliCards();
+
+  if(layoutMode === 'yt' || layoutMode === 'custom') setLayout('split');
+  else if($('feed-bi').style.display === 'none') setLayout('split');
+
+  refreshCards();
+}
+
+function connectBI(silent){
+  const raw = $('bi-url').value.trim();
+  if(!raw){
+    if(!silent) alert('请先粘贴 B站直播间链接或房间号');
+    return false;
+  }
+  const id = parseBiliRoomId(raw);
+  if(!id){
+    if(!silent) alert('无法识别 B站房间号。请粘贴直播间链接，或直接输入房间号数字。');
+    return false;
+  }
+  renderBili(id);
+  return true;
+}
+
+function renderBiliCards(){
+  const box = $('bi-cards');
+  box.innerHTML = '';
+  if(!store.biRooms.length) return;
+
+  store.biRooms.forEach(r => {
+    const chip = document.createElement('div');
+    chip.className = 'bi-chip' + (r.roomId === currentBiRoom ? ' active' : '');
+    chip.innerHTML = `<span>${escapeHtml(r.name)} · ${escapeHtml(r.roomId)}</span><span class="x" title="删除">×</span>`;
+    chip.onclick = e => {
+      if(e.target.classList.contains('x')){
+        e.stopPropagation();
+        if(confirm('删除这个 B站源？')){
+          store.biRooms = store.biRooms.filter(x => x.id !== r.id);
+          saveStore();
+          if(currentBiRoom === r.roomId){
+            currentBiRoom = '';
+            $('bi-screen').innerHTML = '<div class="empty"><strong>B站信号待接入</strong><span>粘贴直播间链接或房间号，然后点击「接入信号」</span></div>';
+            $('bi-tag').textContent = '信号 B · BILIBILI';
+          }
+          renderBiliCards();
+        }
+        return;
+      }
+      renderBili(r.roomId);
+    };
+    box.appendChild(chip);
+  });
+}
+
+let currentCustomId = '';
+let hlsInstance = null;
+
+function destroyCustomPlayer(){
+  if(hlsInstance){ try{ hlsInstance.destroy(); }catch(e){} hlsInstance = null; }
+  const screen = $('cu-screen');
+  const vid = screen.querySelector('video');
+  if(vid){ try{ vid.pause(); vid.removeAttribute('src'); vid.load(); }catch(e){} }
+}
+
+function loadHlsScript(cb){
+  if(window.Hls){ cb(); return; }
+  if(window.__hlsLoading){
+    window.__hlsQueue = window.__hlsQueue || [];
+    window.__hlsQueue.push(cb);
+    return;
+  }
+  window.__hlsLoading = true;
+  window.__hlsQueue = [cb];
+  const s = document.createElement('script');
+  s.src = 'https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js';
+  s.onload = () => {
+    window.__hlsLoading = false;
+    (window.__hlsQueue || []).forEach(fn => fn());
+    window.__hlsQueue = [];
+  };
+  s.onerror = () => {
+    window.__hlsLoading = false;
+    alert('HLS 播放库加载失败，请检查网络，或改用 iframe 源。');
+  };
+  document.head.appendChild(s);
+}
+
+function renderCustomSource(item, opts){
+  opts = opts || {};
+  if(!item) return;
+  currentCustomId = item.id;
+  customActive = true;
+  $('feed-custom').style.display = 'block';
+  $('cu-tag').textContent = '信号 C · ' + item.name;
+
+  destroyCustomPlayer();
+  const screen = $('cu-screen');
+  screen.innerHTML = '';
+
+  const loading = document.createElement('div');
+  loading.className = 'cu-loading';
+  loading.textContent = '正在载入自定义信号…';
+  screen.appendChild(loading);
+  setTimeout(() => loading.classList.add('hide'), 5000);
+
+  if(item.type === 'iframe'){
+    const frame = document.createElement('iframe');
+    frame.src = item.url;
+    frame.title = item.name;
+    frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    frame.allowFullscreen = true;
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    frame.addEventListener('load', () => loading.classList.add('hide'));
+    screen.appendChild(frame);
+
+    const fb = document.createElement('div');
+    fb.className = 'cu-fallback';
+    fb.innerHTML = '<span>打不开？</span><a href="' + escapeAttr(item.url) + '" target="_blank" rel="noopener">新窗口打开 ↗</a>';
+    screen.appendChild(fb);
+  }else if(item.type === 'hls'){
+    const video = document.createElement('video');
+    video.controls = true;
+    video.autoplay = true;
+    video.playsInline = true;
+    video.style.background = '#05070c';
+    screen.appendChild(video);
+
+    const fb = document.createElement('div');
+    fb.className = 'cu-fallback';
+    fb.innerHTML = '<span>打不开？</span><a href="' + escapeAttr(item.url) + '" target="_blank" rel="noopener">新窗口打开 ↗</a>';
+    screen.appendChild(fb);
+
+    loadHlsScript(() => {
+      loading.classList.add('hide');
+      if(window.Hls && window.Hls.isSupported()){
+        hlsInstance = new window.Hls({ enableWorker: true, lowLatencyMode: true });
+        hlsInstance.loadSource(item.url);
+        hlsInstance.attachMedia(video);
+      }else if(video.canPlayType('application/vnd.apple.mpegurl')){
+        video.src = item.url;
+      }else{
+        loading.classList.add('hide');
+        screen.insertAdjacentHTML('beforeend', '<div class="empty"><strong>当前浏览器不支持 HLS</strong><span>请改用 iframe 源</span></div>');
+      }
+    });
+  }
+
+  store.lastCustom = item.id;
+  saveStore();
+  setLayout('custom');
+  refreshCards();
+}
+
+function addCustomSource(name, type, url){
+  const item = { id: uid('cu'), name: name || '自定义源', type, url };
+  store.customSources.push(item);
+  saveStore();
+  renderSourceCards();
+  renderCustomSource(item);
+  return item;
+}
+
+function toggleAddPanel(force){
+  const panel = $('add-panel');
+  const open = typeof force === 'boolean' ? force : !panel.classList.contains('open');
+  panel.classList.toggle('open', open);
+  if(open){
+    $('add-name').focus();
+    updateAddFormHint();
+  }
+}
+
+function updateAddFormHint(){
+  const type = $('add-type').value;
+  const label = $('add-url-label');
+  const url = $('add-url');
+  if(type === 'youtube'){
+    label.textContent = 'YouTube 链接 / 视频ID / 官方嵌入代码';
+    url.placeholder = '/live/ID、watch?v=ID，或直接粘贴官方嵌入 iframe 代码';
+  }else if(type === 'bilibili'){
+    label.textContent = 'B站直播间链接 / 房间号';
+    url.placeholder = 'https://live.bilibili.com/123456 或 123456';
+  }else if(type === 'iframe'){
+    label.textContent = '通用网页嵌入地址';
+    url.placeholder = 'https://example.com/live';
+  }else{
+    label.textContent = 'HLS (.m3u8) 地址';
+    url.placeholder = 'https://example.com/live.m3u8';
+  }
+}
+
+$('add-type').addEventListener('change', updateAddFormHint);
+
+function submitAddSource(){
+  const name = $('add-name').value.trim() || '未命名源';
+  const type = $('add-type').value;
+  const raw = $('add-url').value.trim();
+
+  if(!raw){ alert('请填写直播链接或 ID'); return; }
+
+  if(type === 'youtube'){
+    if(!parseYTVideoId(raw)){
+      alert('无法识别 YouTube 视频 ID。请粘贴 /live/ID、watch?v=ID，或官方嵌入 iframe 代码。');
+      return;
+    }
+    const item = { id: uid('ytc'), name, url: raw };
+    store.ytCustom.push(item);
+    saveStore();
+    renderSourceCards();
+    toggleAddPanel(false);
+    applyYT(item.id, raw);
+  }else if(type === 'bilibili'){
+    const roomId = parseBiliRoomId(raw);
+    if(!roomId){ alert('无法识别 B站房间号'); return; }
+    const item = { id: uid('bi'), name, roomId };
+    store.biRooms.push(item);
+    saveStore();
+    renderBiliCards();
+    renderSourceCards();
+    toggleAddPanel(false);
+    renderBili(roomId);
+  }else if(type === 'iframe' || type === 'hls'){
+    if(!validHttpUrl(raw)){ alert('请填写完整的 http(s) 地址'); return; }
+    toggleAddPanel(false);
+    addCustomSource(name, type, raw);
+  }
+
+  $('add-name').value = '';
+  $('add-url').value = '';
+}
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function escapeAttr(s){ return escapeHtml(s); }
+
+function renderSourceCards(){
+  const box = $('source-cards');
+  box.innerHTML = '';
+
+  Object.keys(DEFAULT_CHANNELS).forEach(key => {
+    const ch = DEFAULT_CHANNELS[key];
+    const saved = store.yt[key];
+    const valid = !!(saved && parseYTVideoId(saved));
+    const card = document.createElement('div');
+    card.className = 'program chan-card' + (currentYTKey === key ? ' active' : '');
+    card.innerHTML =
+      `<strong>${escapeHtml(ch.name)}<span class="badge yt">YouTube</span></strong>` +
+      `<small>官方频道 · ${escapeHtml(ch.handle)}</small>` +
+      `<div class="chan-state ${valid ? 'saved' : ''}">${valid ? '● 链接已保存 · 点击即可播放' : '○ 尚未设置 · 首次点击时导入一次'}</div>` +
+      `<div class="card-actions">` +
+        `<button class="mini" data-act="change">更换链接</button>` +
+        `<a class="mini-link" href="${escapeAttr(ch.page)}" target="_blank" rel="noopener">频道页 ↗</a>` +
+      `</div>`;
+    card.onclick = e => {
+      if(e.target.dataset.act === 'change'){ e.stopPropagation(); importYTLink(key); return; }
+      if(e.target.tagName === 'A') return;
+      playYTByKey(key);
+    };
+    box.appendChild(card);
+  });
+
+  store.ytCustom.forEach(item => {
+    const card = document.createElement('div');
+    card.className = 'program chan-card' + (currentYTKey === item.id ? ' active' : '');
+    card.innerHTML =
+      `<strong>${escapeHtml(item.name)}<span class="badge yt">YouTube</span></strong>` +
+      `<small>自定义 YouTube 源</small>` +
+      `<div class="chan-state saved">● 已保存 · 点击播放</div>` +
+      `<div class="card-actions">` +
+        `<button class="mini" data-act="change">更换链接</button>` +
+        `<button class="mini del" data-act="del">删除</button>` +
+      `</div>`;
+    card.onclick = e => {
+      const act = e.target.dataset.act;
+      if(act === 'change'){
+        e.stopPropagation();
+        const inp = prompt('修改 YouTube 链接或官方嵌入代码：', item.url);
+        if(inp === null) return;
+        if(!parseYTVideoId(inp)){ alert('无法识别 YouTube 视频 ID'); return; }
+        item.url = inp.trim();
+        saveStore(); renderSourceCards();
+        if(currentYTKey === item.id) applyYT(item.id, item.url);
+        return;
+      }
+      if(act === 'del'){
+        e.stopPropagation();
+        if(confirm('删除这个 YouTube 源？')){
+          store.ytCustom = store.ytCustom.filter(x => x.id !== item.id);
+          saveStore(); renderSourceCards();
+          if(currentYTKey === item.id){
+            currentYTKey = '';
+            $('yt-screen').innerHTML = '<div class="empty"><strong>YouTube 嵌入播放</strong><span>选择频道卡片或粘贴链接</span></div>';
+            $('yt-tag').textContent = '信号 A · YOUTUBE';
+          }
+        }
+        return;
+      }
+      applyYT(item.id, item.url);
+    };
+    box.appendChild(card);
+  });
+
+  store.biRooms.forEach(item => {
+    const card = document.createElement('div');
+    card.className = 'program chan-card' + (currentBiRoom === item.roomId ? ' active' : '');
+    card.innerHTML =
+      `<strong>${escapeHtml(item.name)}<span class="badge bi">B站</span></strong>` +
+      `<small>房间号 · ${escapeHtml(item.roomId)}</small>` +
+      `<div class="chan-state saved">● 已保存 · 点击播放</div>` +
+      `<div class="card-actions">` +
+        `<button class="mini del" data-act="del">删除</button>` +
+      `</div>`;
+    card.onclick = e => {
+      if(e.target.dataset.act === 'del'){
+        e.stopPropagation();
+        if(confirm('删除这个 B站源？')){
+          store.biRooms = store.biRooms.filter(x => x.id !== item.id);
+          saveStore(); renderBiliCards(); renderSourceCards();
+          if(currentBiRoom === item.roomId){
+            currentBiRoom = '';
+            $('bi-screen').innerHTML = '<div class="empty"><strong>B站信号待接入</strong><span>粘贴直播间链接或房间号</span></div>';
+            $('bi-tag').textContent = '信号 B · BILIBILI';
+          }
+        }
+        return;
+      }
+      renderBili(item.roomId);
+    };
+    box.appendChild(card);
+  });
+
+  store.customSources.forEach(item => {
+    const badgeText = item.type === 'hls' ? 'HLS' : 'Iframe';
+    const card = document.createElement('div');
+    card.className = 'program chan-card' + (currentCustomId === item.id ? ' active' : '');
+    card.innerHTML =
+      `<strong>${escapeHtml(item.name)}<span class="badge cu">${badgeText}</span></strong>` +
+      `<small>${escapeHtml(item.type === 'hls' ? 'HLS 流' : '通用网页嵌入')}</small>` +
+      `<div class="chan-state saved">● 已保存 · 点击播放</div>` +
+      `<div class="card-actions">` +
+        `<button class="mini del" data-act="del">删除</button>` +
+      `</div>`;
+    card.onclick = e => {
+      if(e.target.dataset.act === 'del'){
+        e.stopPropagation();
+        if(confirm('删除这个自定义源？')){
+          store.customSources = store.customSources.filter(x => x.id !== item.id);
+          saveStore(); renderSourceCards();
+          if(currentCustomId === item.id){
+            currentCustomId = '';
+            destroyCustomPlayer();
+            $('cu-screen').innerHTML = '<div class="empty"><strong>自定义信号</strong><span>添加 iframe 或 HLS(.m3u8) 源后在此播放</span></div>';
+            $('cu-tag').textContent = '信号 C · CUSTOM';
+            if(!store.customSources.length){
+              customActive = false;
+              $('feed-custom').style.display = 'none';
+              if(layoutMode === 'custom' || layoutMode === 'all') setLayout('split');
+            }
+          }
+        }
+        return;
+      }
+      renderCustomSource(item);
+    };
+    box.appendChild(card);
+  });
+
+  updateLayoutButtons();
+  renderBiliCards();
+}
+
+function refreshCards(){ renderSourceCards(); }
+
+function resetDefaults(){
+  if(!confirm('清除所有已保存的直播链接、自定义源和 B站房间号？')) return;
+  store = { yt:{}, ytCustom:[], bi:'', biRooms:[], customSources:[], lastYT:'', lastBI:'', lastCustom:'', notes:'' };
+  saveStore();
+  currentYTKey = '';
+  currentBiRoom = '';
+  currentCustomId = '';
+  customActive = false;
+  destroyCustomPlayer();
+
+  $('yt-screen').innerHTML = '<div class="empty"><strong>YouTube 嵌入播放</strong><span>点击频道卡片，或粘贴直播链接 / 官方嵌入代码</span></div>';
+  $('bi-screen').innerHTML = '<div class="empty"><strong>B站信号待接入</strong><span>粘贴直播间链接或房间号，然后点击「接入信号」</span></div>';
+  $('cu-screen').innerHTML = '<div class="empty"><strong>自定义信号</strong><span>添加 iframe 或 HLS(.m3u8) 源后在此播放</span></div>';
+  $('yt-tag').textContent = '信号 A · YOUTUBE';
+  $('bi-tag').textContent = '信号 B · BILIBILI';
+  $('cu-tag').textContent = '信号 C · CUSTOM';
+  $('yt-url').value = '';
+  $('bi-url').value = '';
+  $('feed-custom').style.display = 'none';
+  setLayout('split');
+  renderSourceCards();
+}
+
+function restore(){
+  loadStore();
+
+  if($('notes')){
+    $('notes').value = store.notes || '';
+    $('notes').addEventListener('input', () => {
+      store.notes = $('notes').value;
+      saveStore();
+    });
+  }
+
+  const biToLoad = store.lastBI || store.bi;
+  if(biToLoad){
+    $('bi-url').value = biToLoad;
+    renderBili(biToLoad, {silent:true});
+  }
+
+  if(store.lastCustom){
+    const item = store.customSources.find(x => x.id === store.lastCustom);
+    if(item){
+      renderCustomSource(item);
+      setLayout('split');
+    }
+  }
+
+  if(store.lastYT){
+    if(DEFAULT_CHANNELS[store.lastYT]){
+      if(store.yt[store.lastYT] && parseYTVideoId(store.yt[store.lastYT])){
+        applyYT(store.lastYT, store.yt[store.lastYT], {silent:true});
+      }
+    }else if(store.lastYT === 'custom'){
+      if(store.yt.custom && parseYTVideoId(store.yt.custom)){
+        applyYT('custom', store.yt.custom, {silent:true});
+      }
+    }else{
+      const item = store.ytCustom.find(x => x.id === store.lastYT);
+      if(item) applyYT(item.id, item.url, {silent:true});
+    }
+  }
+
+  renderSourceCards();
+  updateLayoutButtons();
+}
+
+function markCue(btn){
+  btn.textContent = '已完成 ✓';
+  btn.disabled = true;
+  btn.style.background = '#17694f';
+}
+
+function connect(which){
+  if(which === 'yt') connectYT();
+  else connectBI(false);
+}
+
+restore();
+</script>
+</body>
+</html>
