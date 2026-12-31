@@ -12,6 +12,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.webkit.CookieManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.JsPromptResult;
 import android.webkit.JsResult;
 import android.webkit.WebChromeClient;
@@ -20,8 +21,10 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.Button;
 import android.widget.EditText;
 import android.widget.FrameLayout;
+import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.webkit.WebViewAssetLoader;
@@ -30,14 +33,17 @@ public class MainActivity extends AppCompatActivity {
 
     private static final String APP_HOST = "appassets.androidplatform.net";
     private static final String START_URL = "https://appassets.androidplatform.net/assets/index.html";
+    private static final String LOGIN_URL =
+            "https://accounts.google.com/ServiceLogin?service=youtube&uilel=3&passive=true&continue=https%3A%2F%2Fwww.youtube.com%2F";
 
     private WebView webView;
     private FrameLayout webContainer;
     private FrameLayout fullscreenContainer;
+    private TextView tvStatus;
     private View customView;
     private WebChromeClient.CustomViewCallback customViewCallback;
 
-    @SuppressLint("SetJavaScriptEnabled")
+    @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -45,6 +51,11 @@ public class MainActivity extends AppCompatActivity {
 
         webContainer = findViewById(R.id.web_container);
         fullscreenContainer = findViewById(R.id.fullscreen_container);
+        tvStatus = findViewById(R.id.tv_status);
+
+        Button btnLogin = findViewById(R.id.btn_login);
+        Button btnRefresh = findViewById(R.id.btn_refresh);
+        Button btnHome = findViewById(R.id.btn_home);
 
         webView = new WebView(this);
         webView.setBackgroundColor(Color.parseColor("#090D18"));
@@ -66,10 +77,11 @@ public class MainActivity extends AppCompatActivity {
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
 
-        String ua = settings.getUserAgentString();
-        if (ua != null) {
-            settings.setUserAgentString(ua.replace("; wv", ""));
-        }
+        // 标准 Chrome Mobile UA，降低 Google 在 WebView 内拒绝登录/验证的概率
+        settings.setUserAgentString(
+                "Mozilla/5.0 (Linux; Android 13; Pixel 7 Build/TQ3A.230805.001) " +
+                "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36"
+        );
 
         CookieManager cookieManager = CookieManager.getInstance();
         cookieManager.setAcceptCookie(true);
@@ -90,11 +102,27 @@ public class MainActivity extends AppCompatActivity {
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 Uri uri = request.getUrl();
                 String host = uri.getHost();
-                if (host != null && host.equals(APP_HOST)) {
+                if (isInternalHost(host)) {
                     return false;
                 }
                 openExternal(uri);
                 return true;
+            }
+
+            @Override
+            public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                CookieManager.getInstance().flush();
+                if (url == null) return;
+                if (url.contains("accounts.google.com") || url.contains("accounts.youtube.com")) {
+                    tvStatus.setText("正在登录 Google / YouTube…");
+                } else if (url.contains("youtube.com")) {
+                    tvStatus.setText("YouTube：登录后点「导播台」返回");
+                } else if (url.contains(APP_HOST)) {
+                    tvStatus.setText("本地导播台运行中");
+                } else {
+                    tvStatus.setText("浏览中");
+                }
             }
         });
 
@@ -145,15 +173,21 @@ public class MainActivity extends AppCompatActivity {
                 tempWebView.setWebViewClient(new WebViewClient() {
                     @Override
                     public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest request) {
-                        openExternal(request.getUrl());
-                        tempWebView.destroy();
+                        final Uri uri = request.getUrl();
+                        v.post(() -> {
+                            v.destroy();
+                            handlePopupUrl(uri);
+                        });
                         return true;
                     }
 
                     @Override
                     public boolean shouldOverrideUrlLoading(WebView v, String url) {
-                        openExternal(Uri.parse(url));
-                        tempWebView.destroy();
+                        final Uri uri = Uri.parse(url);
+                        v.post(() -> {
+                            v.destroy();
+                            handlePopupUrl(uri);
+                        });
                         return true;
                     }
                 });
@@ -191,7 +225,59 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
+        // 暴露给网页内按钮调用
+        webView.addJavascriptInterface(new AndroidBridge(), "AndroidBridge");
+
+        btnLogin.setOnClickListener(v -> startYouTubeLogin());
+        btnRefresh.setOnClickListener(v -> {
+            CookieManager.getInstance().flush();
+            webView.reload();
+        });
+        btnHome.setOnClickListener(v -> {
+            CookieManager.getInstance().flush();
+            webView.loadUrl(START_URL);
+        });
+
         webView.loadUrl(START_URL);
+    }
+
+    private void startYouTubeLogin() {
+        CookieManager.getInstance().flush();
+        webView.loadUrl(LOGIN_URL);
+    }
+
+    private void handlePopupUrl(Uri uri) {
+        if (uri == null) return;
+        if (isInternalHost(uri.getHost())) {
+            webView.loadUrl(uri.toString());
+        } else {
+            openExternal(uri);
+        }
+    }
+
+    private boolean isInternalHost(String host) {
+        if (host == null) return false;
+        String h = host.toLowerCase();
+        return h.equals(APP_HOST)
+                || h.equals("accounts.google.com")
+                || h.equals("accounts.youtube.com")
+                || h.equals("myaccount.google.com")
+                || h.equals("youtube.com")
+                || h.equals("www.youtube.com")
+                || h.equals("m.youtube.com")
+                || h.equals("youtu.be")
+                || h.endsWith(".youtube.com")
+                || h.endsWith(".google.com")
+                || h.endsWith(".googleusercontent.com")
+                || h.endsWith(".gstatic.com")
+                || h.endsWith(".googleapis.com")
+                || h.endsWith(".gvt1.com")
+                || h.endsWith(".gvt2.com")
+                || h.equals("bilibili.com")
+                || h.equals("live.bilibili.com")
+                || h.endsWith(".bilibili.com")
+                || h.endsWith(".bilivideo.com")
+                || h.endsWith(".hdslb.com");
     }
 
     private void hideCustomViewInternal() {
@@ -217,6 +303,26 @@ public class MainActivity extends AppCompatActivity {
         }
     }
 
+    private class AndroidBridge {
+        @JavascriptInterface
+        public void loginYouTube() {
+            runOnUiThread(MainActivity.this::startYouTubeLogin);
+        }
+
+        @JavascriptInterface
+        public void reloadPage() {
+            runOnUiThread(() -> {
+                CookieManager.getInstance().flush();
+                webView.reload();
+            });
+        }
+
+        @JavascriptInterface
+        public void openExternalUrl(String url) {
+            runOnUiThread(() -> openExternal(Uri.parse(url)));
+        }
+    }
+
     @Override
     public void onBackPressed() {
         if (customView != null) {
@@ -239,16 +345,19 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onPause() {
         if (webView != null) webView.onPause();
+        CookieManager.getInstance().flush();
         super.onPause();
     }
 
     @Override
     protected void onDestroy() {
         if (webView != null) {
+            CookieManager.getInstance().flush();
             webContainer.removeView(webView);
             webView.stopLoading();
             webView.setWebChromeClient(null);
             webView.setWebViewClient(null);
+            webView.removeJavascriptInterface("AndroidBridge");
             webView.destroy();
             webView = null;
         }
