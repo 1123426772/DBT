@@ -24,8 +24,8 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v5
         with:
-          # 使用 gradle-wrapper.properties 中定义的 Gradle 版本
-          gradle-version: wrapper
+          # 关键：固定为 AGP 8.5.2 所需的 Gradle 8.7
+          gradle-version: '8.7'
 
       - name: Build Debug APK
         run: gradle assembleDebug --stacktrace
