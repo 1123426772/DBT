@@ -89,6 +89,15 @@ button.green{background:#17694f}button.danger{background:#8f2638}
 .bi-chip.active{border-color:var(--red);color:#fff}
 .bi-chip .x{color:#ff8c9b;font-weight:800;padding:0 2px}
 
+.app-login-bar{
+  display:none;margin:0 14px 12px;padding:8px 10px;border-radius:9px;
+  background:#2a1820;border:1px solid #5c2230;color:#ffb3bd;font-size:12px;
+  align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+}
+.app-login-bar.show{display:flex}
+.app-login-bar button{padding:6px 10px;font-size:11px;background:#ff4d62}
+.app-login-bar button + button{background:#263650}
+
 footer{text-align:center;color:#65758f;font-size:11px;padding:20px}
 @media(max-width:850px){.lower{grid-template-columns:1fr}.topline{align-items:start;gap:10px;flex-direction:column}header{padding:0 14px}main{padding:14px}.form-grid{grid-template-columns:1fr}}
 </style>
@@ -104,6 +113,13 @@ footer{text-align:center;color:#65758f;font-size:11px;padding:20px}
 <div class="grid" id="feed-grid">
   <section class="feed" id="feed-yt">
     <div class="feed-head"><div class="platform yt"><i>▶</i> YouTube 春晚直播</div><span class="tag" id="yt-tag">信号 A · YOUTUBE</span></div>
+    <div class="app-login-bar" id="app-login-bar">
+      <span>APK 内需要先在 WebView 登录 YouTube，嵌入播放器才会识别登录态。</span>
+      <span>
+        <button onclick="appLoginYouTube()">应用内登录 YouTube</button>
+        <button onclick="appReloadPage()">登录后刷新</button>
+      </span>
+    </div>
     <div class="screen" id="yt-screen"><div class="empty"><strong>YouTube 嵌入播放</strong><span>点击频道卡片，或粘贴直播链接 / 官方嵌入代码</span></div></div>
     <div class="feed-controls"><input class="input" id="yt-url" value="" placeholder="粘贴 /live/ID、watch?v=ID，或官方嵌入 iframe 代码"><button class="primary" onclick="connect('yt')">接入信号</button></div>
   </section>
@@ -180,7 +196,7 @@ footer{text-align:center;color:#65758f;font-size:11px;padding:20px}
   <div class="programs" id="source-cards" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin-top:14px"></div>
 
   <p class="muted" style="margin:13px 0 0">
-    说明：所有添加的源都会保存到本机，下次打开自动恢复。YouTube 使用官方标准嵌入；若版权直播在嵌入播放器里受地区限制，请点画面右上角「新窗口打开 ↗」。
+    说明：APK 内请先用顶部「登录 YouTube」或上方「应用内登录 YouTube」完成登录；登录后点「导播台」或「登录后刷新」，嵌入播放器即可读取登录态。
   </p>
 </section>
 
@@ -203,6 +219,25 @@ footer{text-align:center;color:#65758f;font-size:11px;padding:20px}
 
 <script>
 const $ = id => document.getElementById(id);
+
+function appLoginYouTube(){
+  if(window.AndroidBridge && window.AndroidBridge.loginYouTube){
+    window.AndroidBridge.loginYouTube();
+  } else {
+    alert('当前不是 APK 环境，请直接在浏览器中登录 youtube.com。');
+  }
+}
+function appReloadPage(){
+  if(window.AndroidBridge && window.AndroidBridge.reloadPage){
+    window.AndroidBridge.reloadPage();
+  } else {
+    location.reload();
+  }
+}
+if(window.AndroidBridge){
+  const bar = $('app-login-bar');
+  if(bar) bar.classList.add('show');
+}
 
 function tick(){
   const d = new Date();
@@ -408,7 +443,7 @@ function applyYT(key, raw, opts){
 
   if(!opts.silent){
     $('layout-hint').textContent =
-      '正在播放：' + name + '。若嵌入画面显示「此视频不能观看」，通常是版权/地区限制，请点右上角「新窗口打开 ↗」。';
+      '正在播放：' + name + '。若提示登录验证，请先用顶部「登录 YouTube」在应用内登录，再点「刷新」或「导播台」。';
   }
   return true;
 }
