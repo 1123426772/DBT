@@ -6,8 +6,7 @@ android {
     namespace 'com.gala.director'
     compileSdk 34
     buildToolsVersion "34.0.0"
-    // ... 其他配置保持不变
-}
+
     defaultConfig {
         applicationId "com.gala.director"
         minSdk 24
